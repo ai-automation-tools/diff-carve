@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { buildDemo, carve } from "../demo/build.ts";
 import { SAMPLES } from "../demo/samples.ts";
@@ -13,6 +14,11 @@ test("the demo page carries the source bar, every sample, and no local paths", (
   for (const s of SAMPLES) assert.ok(html.includes(JSON.stringify(s.title)), s.id);
   assert.ok(!html.includes(tmpdir().replace(/\\/g, "\\\\")) && !html.includes(tmpdir()), "a scratch path leaked");
   assert.doesNotMatch(html, /[A-Z]:\\\\(Users|AI_Agents)/);
+});
+
+test("the demo page is stamped with the commit it was built from", () => {
+  const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  assert.match(buildDemo(), new RegExp(`<meta name="build" content="${head}" />`));
 });
 
 test("the samples carve into layers where nothing imports from a later one", () => {
