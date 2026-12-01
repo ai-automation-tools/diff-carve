@@ -47,7 +47,9 @@ export function buildDemo(): string {
   const { version } = JSON.parse(readFileSync(here("../package.json"), "utf8")) as { version: string };
   // `<` escaped so no sample text can close the <script> it sits in.
   const data = JSON.stringify({ version, samples: SAMPLES.map(carve) }).replace(/</g, "\\u003c");
-  return readFileSync(here("index.html"), "utf8").replace("__DATA__", () => data);
+  // Build stamp: the commit the page was built from, so a stale deploy can be told from a current one.
+  const sha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: here("."), encoding: "utf8" }).trim();
+  return readFileSync(here("index.html"), "utf8").replace("__BUILD__", sha).replace("__DATA__", () => data);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

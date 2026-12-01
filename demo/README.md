@@ -17,7 +17,7 @@ The page is static. Nothing is analyzed in the browser and nothing is fetched: a
 | File | What it does |
 |:---|:---|
 | [**samples.ts**](samples.ts) | The sample PRs. All synthetic, written for the demo: no third-party code. |
-| [**build.ts**](build.ts) | `node demo/build.ts [outDir]` (or `npm run demo`) writes `index.html` and `favicon.svg` to `_site/`. `carve()` and `buildDemo()` are exported for [`../tests/demo.test.ts`](../tests/demo.test.ts). |
+| [**build.ts**](build.ts) | `node demo/build.ts [outDir]` (or `npm run demo`) writes `index.html` and `favicon.svg` to `_site/`, and stamps the page with `<meta name="build" content="<sha>">`, the commit it was built from. `carve()` and `buildDemo()` are exported for [`../tests/demo.test.ts`](../tests/demo.test.ts). |
 | [**index.html**](index.html) | The page template, in the org house style with the source bar on top. `build.ts` fills in the data placeholder. |
 | [**favicon.svg**](favicon.svg) | The DiffCarve app icon. |
 
