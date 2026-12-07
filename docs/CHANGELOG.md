@@ -15,6 +15,8 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- `skills/diff-carve/SKILL.md`: the workflow example pins `actions/checkout@v7`, matching the README and the workflows. It said `@v4`.
+- `docs/UPSTREAMS.md`: upstream check of 2026-12-07. A new row for the `skills` CLI behind `npx skills add`, the composite-action docs link follows its move, and the typescript-eslint notes move to 8.74.0 (still `<6.1.0`); every other row rechecked and unchanged. *Security and upkeep*
 - `CLAUDE.md` is gone: Claude Code reads `AGENTS.md` directly.
 
 **Security**
