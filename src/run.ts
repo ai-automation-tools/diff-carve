@@ -122,3 +122,4 @@ export function markdown(a: Analysis, seconds: number, config: Config = DEFAULTS
   s += `${pass} or more passes. ${gate} Analyzed in ${seconds.toFixed(2)}s.\n`;
   return s;
 }
+// gate proof: throwaway change
