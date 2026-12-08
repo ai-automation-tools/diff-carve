@@ -10,6 +10,8 @@ export type Config = {
   budgets: { lines: number; files: number; complexity: number; reverseDeps: number };
   // Per-language file-boundary rules: globs for files kept outside the import graph, such as generated code.
   languages: { typescript: { exclude: string[] } };
+  // GitHub logins allowed to override a failing DiffCarve status with an approving review (see the Action's `block` input).
+  override: { reviewers: string[] };
 };
 
 export const DEFAULTS: Config = {
@@ -17,6 +19,7 @@ export const DEFAULTS: Config = {
   pass: 50,
   budgets: { lines: 200, files: 10, complexity: 20, reverseDeps: 5 },
   languages: { typescript: { exclude: [] } },
+  override: { reviewers: [] },
 };
 
 export const FILE = "diffcarve.yml";
@@ -40,7 +43,7 @@ function merge<T>(defaults: T, raw: unknown, at: string): T {
   const fail = (want: string): never => {
     throw new Error(`${FILE}: ${at.slice(0, -1) || "the file"} must be ${want}, got ${JSON.stringify(raw)}`);
   };
-  if (Array.isArray(defaults)) return Array.isArray(raw) && raw.every((x) => typeof x === "string") ? (raw as T) : fail("a list of globs");
+  if (Array.isArray(defaults)) return Array.isArray(raw) && raw.every((x) => typeof x === "string") ? (raw as T) : fail("a list of strings");
   if (typeof defaults === "number") {
     // A zero budget would divide by zero; a zero threshold just means always comment.
     const min = at.startsWith("budgets.") ? 1 : 0;

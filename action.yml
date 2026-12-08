@@ -12,8 +12,11 @@ inputs:
   dry-run:
     description: true (the default) only comments. false also opens the layers as a GitHub stack of PRs, once per PR, and needs contents write too.
     default: "true"
+  block:
+    description: true also sets a DiffCarve commit status on the PR head, failing when a layer scores under the pass line unless a reviewer named in diffcarve.yml overrides it. Require the status in branch protection to block merges. Needs statuses write.
+    default: "false"
   token:
-    description: Token used to post the comment. Needs pull-requests write, plus contents write when dry-run is false.
+    description: Token used to post the comment. Needs pull-requests write, plus contents write when dry-run is false and statuses write when block is true.
     default: ${{ github.token }}
 
 runs:
@@ -31,4 +34,5 @@ runs:
       env:
         DIFFCARVE_THRESHOLD: ${{ inputs.threshold }}
         DIFFCARVE_DRY_RUN: ${{ inputs.dry-run }}
+        DIFFCARVE_BLOCK: ${{ inputs.block }}
         GITHUB_TOKEN: ${{ inputs.token }}

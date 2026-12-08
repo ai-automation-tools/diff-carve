@@ -137,6 +137,8 @@ budgets:             # whole numbers, 1 or more
 languages:
   typescript:
     exclude: []      # globs kept outside the graph, e.g. ["**/*.generated.ts"]
+override:
+  reviewers: []      # Action with block: true only: GitHub logins who may override a failing status
 ```
 
 An unknown key, a wrong type, a budget under 1 or `pass` over 100 stops the run (exit 1) with
@@ -184,14 +186,15 @@ jobs:
 |:---|:---|:---|
 | `threshold` | empty (then `diffcarve.yml`, else 400) | Lines changed at which it comments |
 | `dry-run` | `true` | `false` also opens the layers as a GitHub stack of PRs |
-| `token` | `github.token` | Needs `pull-requests: write`, plus `contents: write` when `dry-run` is `false` |
+| `block` | `false` | `true` also sets a `DiffCarve` commit status that fails when a layer fails |
+| `token` | `github.token` | Needs `pull-requests: write`, plus `contents: write` when `dry-run` is `false` and `statuses: write` when `block` is `true` |
 
 - Under the threshold, or with fewer than two changed files: it logs why and posts nothing.
 - Over it: posts **one** comment starting with `<!-- diffcarve -->` and edits that same comment
   on later pushes.
 - A fork PR's read-only token gets a 403: it logs a warning and exits 0, so it never fails the
   check for that.
-- Exit 1 (a failed step): a bad `threshold` or `dry-run` value, an invalid `diffcarve.yml`, a
+- Exit 1 (a failed step): a bad `threshold`, `dry-run` or `block` value, an invalid `diffcarve.yml`, a
   shallow clone (missing `fetch-depth: 0`), or any other GitHub API error.
 - It installs its own deps and runs `actions/setup-node` with Node 22, so later steps in the
   job see Node 22.
@@ -203,6 +206,16 @@ based on the one below, and joins them with GitHub's Stacks API (public preview)
 PR once; delete the `diffcarve/<pr>/` branches to carve again. The original PR stays open.
 PRs opened with `GITHUB_TOKEN` don't trigger other workflows, so CI won't run on the layer PRs
 until someone pushes to them or a PAT / GitHub App token is passed as `token`.
+
+**`block: true` gates merges.** Also only on the repo owner's say-so. The Action sets a
+`DiffCarve` commit status on the PR head: `failure` when any layer scores under `pass`,
+`success` otherwise, and `success` under the threshold too, so a required status never hangs.
+It blocks a merge only where branch protection requires `DiffCarve`. To override, a login under
+`override.reviewers` in the base branch's `diffcarve.yml`, not the PR's author, submits an
+approving review containing `/diffcarve override`; it holds for that head commit only. Add
+`pull_request_review` (`submitted`, `dismissed`) to the workflow's triggers so the status
+updates when the review lands. Every override on the PR is listed in the comment as the audit
+trail. An agent should never write that review itself.
 
 ## Limits and traps
 

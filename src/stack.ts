@@ -4,7 +4,7 @@ import { code } from "./run.ts";
 
 // One GitHub REST call: a path under /repos/{owner}/{repo}, a method and an optional JSON body.
 export type Call = (path: string, method?: string, body?: unknown, headers?: Record<string, string>) => Promise<Response>;
-export type Pr = { number: number; title?: string; base: { sha: string; ref?: string }; head: { sha: string; ref: string } };
+export type Pr = { number: number; title?: string; user?: { login: string }; base: { sha: string; ref?: string }; head: { sha: string; ref: string } };
 export type Stacked = { prs: number[] } | { res: Response; what: string };
 
 // The Stacks API's version (https://docs.github.com/en/rest/pulls/stacks, public preview).
