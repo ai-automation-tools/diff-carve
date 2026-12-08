@@ -124,6 +124,6 @@ export async function action(env: Env, log: (s: string) => void, http: typeof fe
   const body = `${MARKER}\n${markdown(a, seconds, config, gateText)}${opened}${audit}`;
   const res = existing === undefined ? await call(`/issues/${pr.number}/comments`, "POST", { body }) : await call(`/issues/comments/${existing}`, "PATCH", { body });
   if (!res.ok) return fail(res, existing === undefined ? "post the comment" : "update the comment");
-  log(`diffcarve: ${total} lines changed, ${a.layers.length} layers. ${existing === undefined ? "Posted" : "Updated"} the ${dryRun ? "dry-run " : ""}comment in ${seconds.toFixed(2)}s.\n`);
+  log(`diffcarve: ${total} lines changed, ${a.layers.length} layers. ${existing === undefined ? "Posted" : "Updated"} the ${dryRun && !block ? "dry-run " : ""}comment in ${seconds.toFixed(2)}s.\n`);
   return 0;
 }
