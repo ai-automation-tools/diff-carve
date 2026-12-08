@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- The user docs moved to https://diff-carve.ai-automation-tools.dev/docs/ (`diff-carve-site` repo, `docs/`): seven pages (Setup, Reading the output, The score, Configuration, The Action, Stacked PR chains, Merge gate) built from the README and the agent skill. The README drops its Action and `diffcarve.yml` reference for a quick start and links to the pages, `docs/README.md` points users there, and `AGENTS.md` has a *Docs site* section with the page map. *Fast-follow slices*
 - `skills/diff-carve/SKILL.md`: the workflow example pins `actions/checkout@v7`, matching the README and the workflows. It said `@v4`.
 - `docs/UPSTREAMS.md`: upstream check of 2026-12-07. A new row for the `skills` CLI behind `npx skills add`, the composite-action docs link follows its move, and the typescript-eslint notes move to 8.74.0 (still `<6.1.0`); every other row rechecked and unchanged. *Security and upkeep*
 - `CLAUDE.md` is gone: Claude Code reads `AGENTS.md` directly.

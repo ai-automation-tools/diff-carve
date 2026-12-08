@@ -14,6 +14,12 @@
 
 ---
 
+> [!TIP]
+> **Looking for how to use DiffCarve?** The user docs (setup, the output, the score,
+> `diffcarve.yml`, the Action, stacked PRs and the merge gate) are on the docs site:
+> [diff-carve.ai-automation-tools.dev/docs](https://diff-carve.ai-automation-tools.dev/docs/).
+> This folder holds the project's own records.
+
 ## 🗺️ Planning
 
 | Document | What's inside |
