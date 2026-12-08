@@ -97,8 +97,9 @@ export function code(s: string): string {
   return `${fence}${pad}${s}${pad}${fence}`;
 }
 
-// The proposed stack as the body of a PR comment. Blocks nothing, approves nothing.
-export function markdown(a: Analysis, seconds: number, config: Config = DEFAULTS): string {
+// The proposed stack as the body of a PR comment. `gate` says what the Action's status does with
+// it; markdown itself blocks nothing and approves nothing.
+export function markdown(a: Analysis, seconds: number, config: Config = DEFAULTS, gate = "Dry run: nothing is blocked."): string {
   if (a.changed.length < 2) return format(a, seconds, config);
   const { pass, budgets: b } = config;
   const w = WEIGHTS;
@@ -118,6 +119,6 @@ export function markdown(a: Analysis, seconds: number, config: Config = DEFAULTS
   s += `\nEach input spends its share of 100 points as it climbs from 0 to twice its budget: `;
   s += `lines ${w.lines} (budget ${b.lines}), files ${w.files} (${b.files}), `;
   s += `complexity ${w.complexity} (${b.complexity}), reverse deps ${w.reverseDeps} (${b.reverseDeps}). `;
-  s += `${pass} or more passes. Dry run: nothing is blocked. Analyzed in ${seconds.toFixed(2)}s.\n`;
+  s += `${pass} or more passes. ${gate} Analyzed in ${seconds.toFixed(2)}s.\n`;
   return s;
 }

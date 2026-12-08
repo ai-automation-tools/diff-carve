@@ -41,7 +41,7 @@ test("a bad config names the key instead of guessing", () => {
   assert.throws(() => parseConfig("budgets:\n  files: 0\n"), /budgets\.files must be a whole number, 1 or more/);
   assert.throws(() => parseConfig("threshold: -1\n"), /threshold must be a whole number, 0 or more/);
   assert.throws(() => parseConfig("pass: 101\n"), /pass must be 100 or less/);
-  assert.throws(() => parseConfig("languages:\n  typescript:\n    exclude: '*.gen.ts'\n"), /exclude must be a list of globs/);
+  assert.throws(() => parseConfig("languages:\n  typescript:\n    exclude: '*.gen.ts'\n"), /exclude must be a list of strings/);
   assert.throws(() => parseConfig("- 1\n"), /the file must be a mapping/);
 });
 

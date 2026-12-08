@@ -39,7 +39,8 @@
 > [!WARNING]
 > **Early CLI and Action.** `diffcarve analyze <branch>` prints dependency-ordered layers
 > with a reviewability score on each, and `--dry-run` prints the same thing as a PR comment.
-> The GitHub Action posts that comment on PRs over 400 changed lines. Thresholds and score budgets come from an optional [`diffcarve.yml`](#configuration-diffcarveyml). On ten real oversized PRs the layers came out sensible
+> The GitHub Action posts that comment on PRs over 400 changed lines, and can opt in to a
+> merge-blocking status with a named-reviewer override. Thresholds and score budgets come from an optional [`diffcarve.yml`](#configuration-diffcarveyml). On ten real oversized PRs the layers came out sensible
 > on 6 ([results](docs/SPIKE_RESULTS.md)), signed off as enough to keep building. See the
 > [roadmap](docs/ROADMAP.md).
 
@@ -65,7 +66,8 @@ DiffCarve server, and your source code never leaves the runner.
 | **GitHub Action** | ✅ Built. Silent under the threshold (400 changed lines by default), otherwise posts or updates one comment. Needs only `GITHUB_TOKEN` |
 | **Stacked PR chains** | ✅ Built, opt-in. With `dry-run: false` the Action also opens the layers as a [GitHub stack](https://docs.github.com/en/rest/pulls/stacks) of PRs, once per PR |
 | **[Live demo](https://ai-automation-tools.dev/diff-carve/)** | ✅ Built. Pick a sample PR and see it carved into scored layers in the browser. The samples are synthetic and carved by the real CLI when the page builds |
-| **Merge gate, Python** | After public release |
+| **Merge gate** | ✅ Built, opt-in. With `block: true` the Action sets a `DiffCarve` commit status that fails when a layer fails; a reviewer named in `diffcarve.yml` can override it, and every override is listed in the comment |
+| **Python** | After public release |
 
 ## 🚀 Quick start
 
@@ -112,8 +114,8 @@ jobs:
           threshold: 400 # optional: overrides diffcarve.yml's threshold
 ```
 
-It never blocks or approves anything. On a fork's PR the token can't comment, so the step
-logs a warning and passes.
+By default it never blocks or approves anything. On a fork's PR the token can't comment, so
+the step logs a warning and passes.
 
 **Opening the stack for real.** Add `dry-run: false` under `with:` and grant
 `contents: write` next to `pull-requests: write`. Over the threshold, the Action then builds
@@ -127,6 +129,30 @@ closed or approved. PRs a workflow opens with `GITHUB_TOKEN` don't trigger other
 so CI won't run on the layer PRs until someone pushes to them; pass a PAT or GitHub App
 token as `token` if you need it to. It runs `actions/setup-node` with Node 22 first, so later steps
 in the job see that Node.
+
+**Blocking merges.** Add `block: true` under `with:`, grant `statuses: write`, and add the
+review trigger so an override takes effect when it's submitted:
+
+```yaml
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted, dismissed]
+```
+
+The Action then sets a `DiffCarve` commit status on the PR head: `failure` when any layer
+scores under `pass`, `success` when every layer passes, and `success` under the threshold, so
+a required status never leaves a small PR waiting. The job itself stays green. To make the
+status block merging, require `DiffCarve` in the base branch's protection rule or ruleset.
+To override a failure, a login listed under `override.reviewers` in the base branch's
+`diffcarve.yml` (never the PR's author) submits an approving review containing
+`/diffcarve override`. The override holds for that head commit only: a new push needs a new
+one. The status links to the review, and the comment lists every override on the PR with its
+commit, time and link, rebuilt from the PR's reviews on each run so none drops out. DiffCarve
+reads reviews; it never approves, dismisses or merges. A fork's read-only token can't set the
+status, so a fork PR logs a warning instead, and a required `DiffCarve` status then waits on a
+maintainer.
 
 ### Configuration: `diffcarve.yml`
 
@@ -145,6 +171,8 @@ budgets:             # a layer exactly on every budget scores 50
 languages:
   typescript:        # TS and JS
     exclude: []      # globs kept outside the import graph, e.g. ["**/*.generated.ts"]
+override:
+  reviewers: []      # GitHub logins who may override a failing DiffCarve status (block: true)
 ```
 
 ## 🗂️ What's in here
