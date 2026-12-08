@@ -3,11 +3,14 @@ name: DiffCarve
 # DiffCarve on its own PRs, from this checkout (./), not a published tag.
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted, dismissed]
 
 permissions:
   contents: read
   pull-requests: write
+  statuses: write
 
 jobs:
   carve:
@@ -19,4 +22,5 @@ jobs:
           fetch-depth: 0 # the merge base has to be in the clone
       - uses: ./
         with:
-          threshold: 200 # this repo holds itself to the sub-200-line layers it proposes
+          threshold: 0
+          block: true
