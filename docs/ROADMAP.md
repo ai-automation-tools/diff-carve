@@ -56,6 +56,12 @@ defaults work without it, and the routine builds it after release.
 
 Nothing below blocks go-live.
 
+### 🛡️ Baseline audit fixes (2026-12-09)
+
+- [ ] **Release workflow.** `.github/workflows/release.yml` runs on a `v*` tag: lint, test and build, then packs the CLI (`npm pack`) and moves a floating `v1` tag to the release commit so Action users can pin it, and attaches the tarball plus a `SHA256SUMS` file to a GitHub release. Only that job gets `permissions: contents: write`; nothing publishes to npm yet. Done when `actionlint` passes and a `workflow_dispatch` dry run (no release created) builds the assets and the checksum file. *(ECC baseline audit, 2026-12-09)*
+- [ ] **Cut the first release.** Bump `package.json` from `0.0.0` to `0.1.0` and push `v0.1.0`; the workflow above moves `v1`. *(ECC baseline audit, 2026-12-09)* 🔒 Needs owner
+- [!] `small` **Pin the Action to a release in the docs.** `README.md` and `skills/diff-carve/SKILL.md` tell users `uses: ai-automation-tools/diff-carve@main`, a mutable ref running with `pull-requests: write`; switch both to `@v1` (or a full SHA). Done when no doc says `@main`. *(ECC baseline audit, 2026-12-09)* — blocked: waits for the first `v1` tag (item above)
+
 ### 🛡️ Security and upkeep
 
 - [x] **Escape the PR comment.** File paths and any repo-supplied text in the dry-run comment are escaped for markdown (backticks, pipes, angle brackets); tests carve a fixture whose path holds a backtick and a pipe and check the comment renders as text. Why: the security sweep (2026-11-10) found markdown injection into the comment through backticks, and the comment is a published Action contract. — done 2026-11-16: `code()` in `src/run.ts` wraps every path and the branch name in the comment and in the layer PRs' bodies; `tests/analyze.test.ts` carves a fixture whose path holds a backtick, a pipe and an `<img>` tag, and GitHub's markdown API rendered each inside `<code>` as text. Pipes and angle brackets are literal inside a code span, so they need no backslash; the score table holds numbers only
