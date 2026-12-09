@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/README.md"><strong>Explore the docs »</strong></a>
+  <a href="https://diff-carve.ai-automation-tools.dev/docs/"><strong>Explore the docs »</strong></a>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 > **Early CLI and Action.** `diffcarve analyze <branch>` prints dependency-ordered layers
 > with a reviewability score on each, and `--dry-run` prints the same thing as a PR comment.
 > The GitHub Action posts that comment on PRs over 400 changed lines, and can opt in to a
-> merge-blocking status with a named-reviewer override. Thresholds and score budgets come from an optional [`diffcarve.yml`](#configuration-diffcarveyml). On ten real oversized PRs the layers came out sensible
+> merge-blocking status with a named-reviewer override. Thresholds and score budgets come from an optional [`diffcarve.yml`](https://diff-carve.ai-automation-tools.dev/docs/configuration.html). On ten real oversized PRs the layers came out sensible
 > on 6 ([results](docs/SPIKE_RESULTS.md)), signed off as enough to keep building. See the
 > [roadmap](docs/ROADMAP.md).
 
@@ -59,14 +59,14 @@ DiffCarve server, and your source code never leaves the runner.
 
 | Feature | Status |
 |:---|:---|
-| **`diffcarve analyze <branch>`** | ✅ Built. Dependency-ordered layers from a ts-morph import graph (relative imports, tsconfig `paths` and package.json `imports` aliases) |
-| **Reviewability score** | ✅ Built. 0 to 100 per layer, pass at 50 by default, with the lines, files, complexity delta and reverse dependencies behind it |
-| **`--dry-run`** | ✅ Built. Prints the proposed stack as PR-comment markdown |
-| **`diffcarve.yml`** | ✅ Built. Trigger threshold, pass line, line/file/complexity/reverse-dep budgets, and per-language `exclude` globs, read from the branch the PR targets |
-| **GitHub Action** | ✅ Built. Silent under the threshold (400 changed lines by default), otherwise posts or updates one comment. Needs only `GITHUB_TOKEN` |
-| **Stacked PR chains** | ✅ Built, opt-in. With `dry-run: false` the Action also opens the layers as a [GitHub stack](https://docs.github.com/en/rest/pulls/stacks) of PRs, once per PR |
+| **[`diffcarve analyze <branch>`](https://diff-carve.ai-automation-tools.dev/docs/setup.html)** | ✅ Built. Dependency-ordered layers from a ts-morph import graph (relative imports, tsconfig `paths` and package.json `imports` aliases) |
+| **[Reviewability score](https://diff-carve.ai-automation-tools.dev/docs/score.html)** | ✅ Built. 0 to 100 per layer, pass at 50 by default, with the lines, files, complexity delta and reverse dependencies behind it |
+| **[`--dry-run`](https://diff-carve.ai-automation-tools.dev/docs/output.html)** | ✅ Built. Prints the proposed stack as PR-comment markdown |
+| **[`diffcarve.yml`](https://diff-carve.ai-automation-tools.dev/docs/configuration.html)** | ✅ Built. Trigger threshold, pass line, line/file/complexity/reverse-dep budgets, and per-language `exclude` globs, read from the branch the PR targets |
+| **[GitHub Action](https://diff-carve.ai-automation-tools.dev/docs/action.html)** | ✅ Built. Silent under the threshold (400 changed lines by default), otherwise posts or updates one comment. Needs only `GITHUB_TOKEN` |
+| **[Stacked PR chains](https://diff-carve.ai-automation-tools.dev/docs/stacks.html)** | ✅ Built, opt-in. With `dry-run: false` the Action also opens the layers as a [GitHub stack](https://docs.github.com/en/rest/pulls/stacks) of PRs, once per PR |
 | **[Live demo](https://ai-automation-tools.dev/diff-carve/)** | ✅ Built. Pick a sample PR and see it carved into scored layers in the browser. The samples are synthetic and carved by the real CLI when the page builds |
-| **Merge gate** | ✅ Built, opt-in. With `block: true` the Action sets a `DiffCarve` commit status that fails when a layer fails; a reviewer named in `diffcarve.yml` can override it, and every override is listed in the comment |
+| **[Merge gate](https://diff-carve.ai-automation-tools.dev/docs/merge-gate.html)** | ✅ Built, opt-in. With `block: true` the Action sets a `DiffCarve` commit status that fails when a layer fails; a reviewer named in `diffcarve.yml` can override it, and every override is listed in the comment |
 | **Python** | After public release |
 
 ## 🚀 Quick start
@@ -117,69 +117,25 @@ jobs:
 By default it never blocks or approves anything. On a fork's PR the token can't comment, so
 the step logs a warning and passes.
 
-**Opening the stack for real.** Add `dry-run: false` under `with:` and grant
-`contents: write` next to `pull-requests: write`. Over the threshold, the Action then builds
-one branch per layer (`diffcarve/<pr>/layer-<n>`, each the layers below it plus its own
-files as they are at the PR head, with deleted and non-TS/JS files in the top layer), opens
-a PR for each based on the one below, joins them with GitHub's
-[Stacks API](https://docs.github.com/en/rest/pulls/stacks) (public preview), and names
-them in its comment. It carves each PR once: later pushes leave the stack alone until you
-delete the `diffcarve/<pr>/` branches. The original PR stays open, and nothing is merged,
-closed or approved. PRs a workflow opens with `GITHUB_TOKEN` don't trigger other workflows,
-so CI won't run on the layer PRs until someone pushes to them; pass a PAT or GitHub App
-token as `token` if you need it to. It runs `actions/setup-node` with Node 22 first, so later steps
-in the job see that Node.
+### 📖 The docs
 
-**Blocking merges.** Add `block: true` under `with:`, grant `statuses: write`, and add the
-review trigger so an override takes effect when it's submitted:
+The user docs live at **[diff-carve.ai-automation-tools.dev/docs](https://diff-carve.ai-automation-tools.dev/docs/)**:
 
-```yaml
-on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-  pull_request_review:
-    types: [submitted, dismissed]
-```
-
-The Action then sets a `DiffCarve` commit status on the PR head: `failure` when any layer
-scores under `pass`, `success` when every layer passes, and `success` under the threshold, so
-a required status never leaves a small PR waiting. The job itself stays green. To make the
-status block merging, require `DiffCarve` in the base branch's protection rule or ruleset.
-To override a failure, a login listed under `override.reviewers` in the base branch's
-`diffcarve.yml` (never the PR's author) submits an approving review containing
-`/diffcarve override`. The override holds for that head commit only: a new push needs a new
-one. The status links to the review, and the comment lists every override on the PR with its
-commit, time and link, rebuilt from the PR's reviews on each run so none drops out. DiffCarve
-reads reviews; it never approves, dismisses or merges. A fork's read-only token can't set the
-status, so a fork PR logs a warning instead, and a required `DiffCarve` status then waits on a
-maintainer.
-
-### Configuration: `diffcarve.yml`
-
-Optional, at the repo root. The CLI reads it from HEAD and the Action from the PR's base
-branch, so a PR can't loosen its own budgets. Every key is optional; these are the
-defaults. An unknown key or a wrong type stops the run and names the key.
-
-```yaml
-threshold: 400       # lines changed (added plus deleted) before the Action comments
-pass: 50             # a layer scoring this or more passes (0 to 100)
-budgets:             # a layer exactly on every budget scores 50
-  lines: 200         # lines changed
-  files: 10          # files touched
-  complexity: 20     # cyclomatic complexity added: the complexity threshold
-  reverseDeps: 5     # changed files outside the layer that import it
-languages:
-  typescript:        # TS and JS
-    exclude: []      # globs kept outside the import graph, e.g. ["**/*.generated.ts"]
-override:
-  reviewers: []      # GitHub logins who may override a failing DiffCarve status (block: true)
-```
+| Page | What's on it |
+|:---|:---|
+| [Setup](https://diff-carve.ai-automation-tools.dev/docs/setup.html) | Install from source, carve a branch, commands and exit codes |
+| [Reading the output](https://diff-carve.ai-automation-tools.dev/docs/output.html) | The layers, the `--dry-run` comment, how imports and aliases resolve, the limits |
+| [The score](https://diff-carve.ai-automation-tools.dev/docs/score.html) | How lines, files, complexity and reverse dependencies make a 0 to 100 score |
+| [Configuration](https://diff-carve.ai-automation-tools.dev/docs/configuration.html) | Every `diffcarve.yml` key, its default, and where it's read from |
+| [The Action](https://diff-carve.ai-automation-tools.dev/docs/action.html) | The workflow, its inputs, forks and failures |
+| [Stacked PR chains](https://diff-carve.ai-automation-tools.dev/docs/stacks.html) | `dry-run: false`: open the layers as a GitHub stack of PRs |
+| [Merge gate](https://diff-carve.ai-automation-tools.dev/docs/merge-gate.html) | `block: true`: a `DiffCarve` status and the named-reviewer override |
 
 ## 🗂️ What's in here
 
 | Folder | What's inside |
 |:---|:---|
-| [**📚 docs/**](docs/README.md) | The roadmap, the changelog, and the product spec and build plan. |
+| [**📚 docs/**](docs/README.md) | The roadmap, the changelog, the spike results, and the product spec and build plan. The user docs are on [the docs site](https://diff-carve.ai-automation-tools.dev/docs/). |
 | [**🧰 src/**](src/README.md) | The CLI and Action source. |
 | [**⚙️ action.yml**](action.yml) | The GitHub Action. [`.github/workflows/diffcarve.yml`](.github/workflows/diffcarve.yml) runs it on this repo's own PRs; [`ci.yml`](.github/workflows/ci.yml) builds, tests and lints every push and PR. |
 | [**🎬 demo/**](demo/) | The live demo: sample PRs, the page template, and `build.ts`, which carves the samples with the real CLI. [`pages.yml`](.github/workflows/pages.yml) builds it on every PR and deploys it to GitHub Pages from `main`. |
@@ -191,7 +147,7 @@ override:
 ---
 
 <p align="center">
-  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> and <a href="https://ts-morph.com/">ts-morph</a> · <a href="docs/README.md">Docs</a> · <a href="LICENSE">MIT License</a>
+  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> and <a href="https://ts-morph.com/">ts-morph</a> · <a href="https://diff-carve.ai-automation-tools.dev/docs/">Docs</a> · <a href="LICENSE">MIT License</a>
 </p>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

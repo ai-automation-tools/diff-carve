@@ -234,4 +234,5 @@ trail. An agent should never write that review itself.
 
 This skill and DiffCarve are MIT, from
 [`ai-automation-tools/diff-carve`](https://github.com/ai-automation-tools/diff-carve), where
-the skill lives under `skills/diff-carve/`.
+the skill lives under `skills/diff-carve/`. The full user docs are at
+https://diff-carve.ai-automation-tools.dev/docs/.
